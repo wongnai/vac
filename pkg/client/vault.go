@@ -128,6 +128,12 @@ func (c *Client) GenerateAWSCredentials(secretEngineName, secretEngineRole strin
 		return
 	}
 
+	// The Vault client returns a nil secret, without an error, when the
+	// response has no body (for example a 204 No Content).
+	if output == nil {
+		return nil, fmt.Errorf("vault returned no credentials for '%s/sts/%s'", secretEngineName, secretEngineRole)
+	}
+
 	creds = &AWSCredentials{}
 	creds.Metadata.CreatedAt = time.Now()
 
